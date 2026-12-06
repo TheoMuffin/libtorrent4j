@@ -12,6 +12,12 @@ using clang : arm64 : $(ANDROID_TOOLCHAIN)/bin/aarch64-linux-android28-clang++ :
     <cxxflags>-fstack-protector-strong
     <linkflags>-static-libstdc++
     <linkflags>-fuse-ld=lld
+    # link-time optimisation and dead-code removal: about 10% smaller
+    <cxxflags>-flto=thin
+    <cxxflags>-ffunction-sections
+    <cxxflags>-fdata-sections
+    <linkflags>-flto=thin
+    <linkflags>-Wl,--gc-sections
     <linkflags>-Wl,--build-id=sha1
     # remove when API >= 29
     <linkflags>-Wl,--no-rosegment
