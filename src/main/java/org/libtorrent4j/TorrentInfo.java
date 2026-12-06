@@ -23,9 +23,16 @@ import java.util.ArrayList;
 public final class TorrentInfo {
 
     private final torrent_info ti;
+    // Keeps whatever owns the native torrent_info (an AddTorrentParams) alive while this is in use.
+    private final Object owner;
 
     public TorrentInfo(torrent_info ti) {
+        this(ti, null);
+    }
+
+    TorrentInfo(torrent_info ti, Object owner) {
         this.ti = ti;
+        this.owner = owner;
     }
 
     /**
@@ -75,7 +82,7 @@ public final class TorrentInfo {
      * @return the files storage
      */
     public FileStorage files() {
-        return new FileStorage(ti.layout(), ti);
+        return new FileStorage(ti.layout(), ti, this);
     }
 
     /**

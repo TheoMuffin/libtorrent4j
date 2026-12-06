@@ -80,7 +80,7 @@ public final class AddTorrentParams
      */
     public TorrentInfo getTorrentInfo() {
         torrent_info ti = h.ti_ptr();
-        return ti != null && ti.is_valid() ? new TorrentInfo(ti) : null;
+        return ti != null && ti.is_valid() ? new TorrentInfo(ti, this) : null;
     }
 
     /**

@@ -24,6 +24,7 @@ public final class FileStorage {
 
     private final file_storage fs;
     private final torrent_info ti;
+    private final Object owner;
 
     /**
      * @param fs the native object
@@ -39,8 +40,14 @@ public final class FileStorage {
      * @param ti the torrent info to pin
      */
     FileStorage(file_storage fs, torrent_info ti) {
+        this(fs, ti, null);
+    }
+
+    // owner: kept so the native objects behind fs (a TorrentInfo and what owns it) stay alive.
+    FileStorage(file_storage fs, torrent_info ti, Object owner) {
         this.fs = fs;
         this.ti = ti;
+        this.owner = owner;
     }
 
     /**
