@@ -68,6 +68,10 @@ public class ip_filter {
     return libtorrent_jni.ip_filter_access(swigCPtr, this, address.getCPtr(addr), addr);
   }
 
+  public void add_rules_v4(int[] ranges, long flags) {
+    libtorrent_jni.ip_filter_add_rules_v4(swigCPtr, this, ranges, flags);
+  }
+
   public final static class access_flags {
     public final static ip_filter.access_flags blocked = new ip_filter.access_flags("blocked", libtorrent_jni.ip_filter_blocked_get());
 

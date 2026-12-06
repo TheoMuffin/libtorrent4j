@@ -1,3 +1,16 @@
+// An int[] passed in one JNI call: pairs of IPv4 addresses (first, last) as unsigned 32-bit values.
+%typemap(jni) (std::int32_t const* ranges, int count) "jintArray"
+%typemap(jtype) (std::int32_t const* ranges, int count) "int[]"
+%typemap(jstype) (std::int32_t const* ranges, int count) "int[]"
+%typemap(javain) (std::int32_t const* ranges, int count) "$javainput"
+%typemap(in) (std::int32_t const* ranges, int count) {
+    $2 = $input ? static_cast<int>(jenv->GetArrayLength($input)) : 0;
+    $1 = $input ? reinterpret_cast<$1_ltype>(jenv->GetIntArrayElements($input, nullptr)) : nullptr;
+}
+%typemap(freearg) (std::int32_t const* ranges, int count) {
+    if ($1) jenv->ReleaseIntArrayElements($input, reinterpret_cast<jint*>(const_cast<std::int32_t*>($1)), JNI_ABORT);
+}
+
 namespace libtorrent {
 
 struct ip_filter
@@ -46,6 +59,20 @@ struct ip_filter
 	// and one for IPv6 addresses.
 	//filter_tuple_t export_filter() const;
 };
+
+%extend ip_filter
+{
+    // Adds many IPv4 rules in one call: ranges holds (first, last) pairs. Saves several
+    // JNI calls and two address objects per range.
+    void add_rules_v4(std::int32_t const* ranges, int count, std::uint32_t flags)
+    {
+        for (int i = 0; i + 1 < count; i += 2)
+        {
+            $self->add_rule(lt::address_v4(static_cast<std::uint32_t>(ranges[i]))
+                , lt::address_v4(static_cast<std::uint32_t>(ranges[i + 1])), flags);
+        }
+    }
+}
 
 // the port filter maps non-overlapping port ranges to flags. This
 // is primarily used to indicate whether a range of ports should

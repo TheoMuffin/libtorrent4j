@@ -4521,6 +4521,13 @@ SWIGINTERN std::vector< std::int8_t > libtorrent_settings_pack_get_bytes(libtorr
 SWIGINTERN void libtorrent_settings_pack_set_bytes(libtorrent::settings_pack *self,int name,std::vector< std::int8_t > v){
         self->set_str(name, std::string(v.begin(), v.end()));
     }
+SWIGINTERN void libtorrent_ip_filter_add_rules_v4(libtorrent::ip_filter *self,std::int32_t const *ranges,int count,std::uint32_t flags){
+        for (int i = 0; i + 1 < count; i += 2)
+        {
+            self->add_rule(lt::address_v4(static_cast<std::uint32_t>(ranges[i]))
+                , lt::address_v4(static_cast<std::uint32_t>(ranges[i + 1])), flags);
+        }
+    }
 SWIGINTERN bool libtorrent_flags_bitfield_flag_Sl_std_uint8_t_Sc_libtorrent_remove_flags_tag_Sg__non_zero(libtorrent::flags::bitfield_flag< std::uint8_t,libtorrent::remove_flags_tag > *self){
             return self->operator bool();
         }
@@ -76758,6 +76765,38 @@ SWIGEXPORT jlong JNICALL Java_org_libtorrent4j_swig_libtorrent_1jni_ip_1filter_1
   }
   jresult = (jlong)result; 
   return jresult;
+}
+
+
+SWIGEXPORT void JNICALL Java_org_libtorrent4j_swig_libtorrent_1jni_ip_1filter_1add_1rules_1v4(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jintArray jarg2, jlong jarg4) {
+  libtorrent::ip_filter *arg1 = 0 ;
+  std::int32_t *arg2 = 0 ;
+  int arg3 ;
+  std::uint32_t arg4 ;
+  
+  (void)jenv;
+  (void)jcls;
+  (void)jarg1_;
+  arg1 = *(libtorrent::ip_filter **)&jarg1; 
+  {
+    arg3 = jarg2 ? static_cast<int>(jenv->GetArrayLength(jarg2)) : 0;
+    arg2 = jarg2 ? reinterpret_cast<std::int32_t *>(jenv->GetIntArrayElements(jarg2, nullptr)) : nullptr;
+  }
+  arg4 = (std::uint32_t)jarg4; 
+  {
+    try {
+      libtorrent_ip_filter_add_rules_v4(arg1,(int const *)arg2,arg3,arg4);
+    } catch (std::exception& e) {
+      SWIG_JavaThrowException(jenv, SWIG_JavaRuntimeException, e.what());
+      return ;
+    } catch (...) {
+      SWIG_JavaThrowException(jenv, SWIG_JavaRuntimeException, "Unknown exception type");
+      return ;
+    }
+  }
+  {
+    if (arg2) jenv->ReleaseIntArrayElements(jarg2, reinterpret_cast<jint*>(const_cast<std::int32_t*>(arg2)), JNI_ABORT);
+  }
 }
 
 
