@@ -102,7 +102,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libboost-dev libboost-system-dev libssl-dev ninja-build
       - name: build
         run: |
-          cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_STANDARD=17 -B build -G Ninja swig
+          cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_STANDARD=17 -Dwebtorrent=OFF -B build -G Ninja swig
           cmake --build build --parallel 4
           strip --strip-unneeded -x build/libtorrent4j.so
           readelf -d build/libtorrent4j.so | grep NEEDED
@@ -131,7 +131,7 @@ jobs:
         shell: bash
         run: |
           BOOST=$(ls -d C:/local/boost_* | head -1)
-          cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_STANDARD=17 -DBOOST_ROOT=$BOOST \
+          cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_STANDARD=17 -Dwebtorrent=OFF -DBOOST_ROOT=$BOOST \
             -DOPENSSL_ROOT_DIR=C:/vcpkg/installed/x64-windows-static -DOPENSSL_USE_STATIC_LIBS=ON \
             -B build -G "Visual Studio 17 2022" -A x64 swig
           cmake --build build --config Release --parallel 4
