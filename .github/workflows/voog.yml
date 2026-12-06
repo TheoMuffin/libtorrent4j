@@ -47,6 +47,9 @@ jobs:
       - uses: actions/checkout@v5
         with:
           submodules: recursive
+      - name: patch libtorrent
+        shell: bash
+        run: cd swig/deps/libtorrent && for p in ../../patches/*.patch; do git apply "$p"; done
       - name: setup boost
         run: |
           wget -nv -O boost.tar.gz https://archives.boost.io/release/${BOOST_DOT_VERSION}/source/boost_${BOOST_VERSION}.tar.gz
@@ -92,6 +95,9 @@ jobs:
       - uses: actions/checkout@v5
         with:
           submodules: recursive
+      - name: patch libtorrent
+        shell: bash
+        run: cd swig/deps/libtorrent && for p in ../../patches/*.patch; do git apply "$p"; done
       - name: install packages
         run: sudo apt-get update && sudo apt-get install -y libboost-dev libboost-system-dev libssl-dev ninja-build
       - name: build
@@ -112,6 +118,9 @@ jobs:
       - uses: actions/checkout@v5
         with:
           submodules: recursive
+      - name: patch libtorrent
+        shell: bash
+        run: cd swig/deps/libtorrent && for p in ../../patches/*.patch; do git apply "$p"; done
       - name: install packages
         shell: bash
         run: |
