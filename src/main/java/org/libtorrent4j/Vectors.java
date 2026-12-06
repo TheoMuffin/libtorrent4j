@@ -28,38 +28,35 @@ public final class Vectors {
     }
 
     public static byte[] byte_vector2bytes(byte_vector v) {
-        int size = v.size();
-        byte[] arr = new byte[size];
-
-        for (int i = 0; i < size; i++) {
-            arr[i] = v.get(i);
+        byte[] arr = new byte[v.size()];
+        if (arr.length > 0) {
+            v.copy_bytes(arr);
         }
-
         return arr;
     }
 
     public static void byte_vector2bytes(byte_vector v, byte[] arr) {
-        int size = v.size();
-
-        for (int i = 0; i < size; i++) {
-            arr[i] = v.get(i);
+        if (arr.length > 0) {
+            v.copy_bytes(arr);
         }
     }
 
     public static byte_vector bytes2byte_vector(byte[] arr) {
         byte_vector v = new byte_vector();
-
-        for (int i = 0; i < arr.length; i++) {
-            v.add(arr[i]);
+        if (arr.length > 0) {
+            v.assign_bytes(arr);
         }
-
         return v;
     }
 
     public static void bytes2byte_vector(byte[] arr, byte_vector v) {
-        for (int i = 0; i < arr.length; i++) {
-            v.set(i, arr[i]);
-        }
+        // Overwrites the first arr.length bytes, as before.
+        int n = Math.min(arr.length, v.size());
+        if (n == 0) return;
+        byte[] head = new byte[v.size()];
+        v.copy_bytes(head);
+        System.arraycopy(arr, 0, head, 0, n);
+        v.assign_bytes(head);
     }
 
     public static int[] int_vector2ints(int_vector v) {

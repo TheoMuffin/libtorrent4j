@@ -203,6 +203,46 @@ TYPE_INTEGRAL_CONVERSION(queue_position_t, int, int)
 %template(string_vector) std::vector<std::string>;
 %template(int_vector) std::vector<int>;
 %template(int64_vector) std::vector<long long>;
+// byte[] <-> byte_vector in one JNI call each (one call per byte otherwise).
+%typemap(jni) (std::int8_t const* bytes_in, int count_in) "jbyteArray"
+%typemap(jtype) (std::int8_t const* bytes_in, int count_in) "byte[]"
+%typemap(jstype) (std::int8_t const* bytes_in, int count_in) "byte[]"
+%typemap(javain) (std::int8_t const* bytes_in, int count_in) "$javainput"
+%typemap(in) (std::int8_t const* bytes_in, int count_in) {
+    $2 = $input ? static_cast<int>(jenv->GetArrayLength($input)) : 0;
+    $1 = $input ? reinterpret_cast<$1_ltype>(jenv->GetByteArrayElements($input, nullptr)) : nullptr;
+}
+%typemap(freearg) (std::int8_t const* bytes_in, int count_in) {
+    if ($1) jenv->ReleaseByteArrayElements($input, reinterpret_cast<jbyte*>($1), JNI_ABORT);
+}
+%typemap(jni) (std::int8_t* bytes_out, int count_out) "jbyteArray"
+%typemap(jtype) (std::int8_t* bytes_out, int count_out) "byte[]"
+%typemap(jstype) (std::int8_t* bytes_out, int count_out) "byte[]"
+%typemap(javain) (std::int8_t* bytes_out, int count_out) "$javainput"
+%typemap(in) (std::int8_t* bytes_out, int count_out) {
+    $2 = $input ? static_cast<int>(jenv->GetArrayLength($input)) : 0;
+    $1 = $input ? reinterpret_cast<$1_ltype>(jenv->GetByteArrayElements($input, nullptr)) : nullptr;
+}
+%typemap(freearg) (std::int8_t* bytes_out, int count_out) {
+    if ($1) jenv->ReleaseByteArrayElements($input, reinterpret_cast<jbyte*>($1), 0);
+}
+
+%extend std::vector<std::int8_t>
+{
+    // Replaces the contents with all of bytes_in.
+    void assign_bytes(std::int8_t const* bytes_in, int count_in)
+    {
+        $self->assign(bytes_in, bytes_in + count_in);
+    }
+
+    // Copies the first min(size, length) bytes into bytes_out.
+    void copy_bytes(std::int8_t* bytes_out, int count_out)
+    {
+        std::size_t const n = std::min($self->size(), static_cast<std::size_t>(count_out));
+        if (n > 0) std::memcpy(bytes_out, $self->data(), n);
+    }
+}
+
 %template(byte_vector) std::vector<std::int8_t>;
 %template(bool_vector) std::vector<bool>;
 %template(int_byte_pair_vector) std::vector<std::pair<int, std::int8_t>>;

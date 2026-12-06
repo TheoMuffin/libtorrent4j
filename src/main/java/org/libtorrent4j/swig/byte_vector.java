@@ -163,4 +163,12 @@ public class byte_vector extends java.util.AbstractList<Byte> implements java.ut
     libtorrent_jni.byte_vector_doRemoveRange(swigCPtr, this, fromIndex, toIndex);
   }
 
+  public void assign_bytes(byte[] bytes_in) {
+    libtorrent_jni.byte_vector_assign_bytes(swigCPtr, this, bytes_in);
+  }
+
+  public void copy_bytes(byte[] bytes_out) {
+    libtorrent_jni.byte_vector_copy_bytes(swigCPtr, this, bytes_out);
+  }
+
 }

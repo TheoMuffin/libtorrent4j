@@ -1288,6 +1288,13 @@ SWIGINTERN void std_vector_Sl_std_int8_t_Sg__doRemoveRange(std::vector< std::int
           throw std::out_of_range("vector index out of range");
         }
       }
+SWIGINTERN void std_vector_Sl_std_int8_t_Sg__assign_bytes(std::vector< std::int8_t > *self,std::int8_t const *bytes_in,int count_in){
+        self->assign(bytes_in, bytes_in + count_in);
+    }
+SWIGINTERN void std_vector_Sl_std_int8_t_Sg__copy_bytes(std::vector< std::int8_t > *self,std::int8_t *bytes_out,int count_out){
+        std::size_t const n = std::min(self->size(), static_cast<std::size_t>(count_out));
+        if (n > 0) std::memcpy(bytes_out, self->data(), n);
+    }
 SWIGINTERN std::vector< bool > *new_std_vector_Sl_bool_Sg___SWIG_2(jint count,bool const &value){
         if (count < 0)
           throw std::out_of_range("vector count must be positive");
@@ -7842,6 +7849,66 @@ SWIGEXPORT void JNICALL Java_org_libtorrent4j_swig_libtorrent_1jni_byte_1vector_
       SWIG_JavaThrowException(jenv, SWIG_JavaRuntimeException, "Unknown exception type");
       return ;
     }
+  }
+}
+
+
+SWIGEXPORT void JNICALL Java_org_libtorrent4j_swig_libtorrent_1jni_byte_1vector_1assign_1bytes(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jbyteArray jarg2) {
+  std::vector< std::int8_t > *arg1 = 0 ;
+  std::int8_t *arg2 = 0 ;
+  int arg3 ;
+  
+  (void)jenv;
+  (void)jcls;
+  (void)jarg1_;
+  arg1 = *(std::vector< std::int8_t > **)&jarg1; 
+  {
+    arg3 = jarg2 ? static_cast<int>(jenv->GetArrayLength(jarg2)) : 0;
+    arg2 = jarg2 ? reinterpret_cast<std::int8_t *>(jenv->GetByteArrayElements(jarg2, nullptr)) : nullptr;
+  }
+  {
+    try {
+      std_vector_Sl_std_int8_t_Sg__assign_bytes(arg1,(signed char const *)arg2,arg3);
+    } catch (std::exception& e) {
+      SWIG_JavaThrowException(jenv, SWIG_JavaRuntimeException, e.what());
+      return ;
+    } catch (...) {
+      SWIG_JavaThrowException(jenv, SWIG_JavaRuntimeException, "Unknown exception type");
+      return ;
+    }
+  }
+  {
+    if (arg2) jenv->ReleaseByteArrayElements(jarg2, reinterpret_cast<jbyte*>(arg2), JNI_ABORT);
+  }
+}
+
+
+SWIGEXPORT void JNICALL Java_org_libtorrent4j_swig_libtorrent_1jni_byte_1vector_1copy_1bytes(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jbyteArray jarg2) {
+  std::vector< std::int8_t > *arg1 = 0 ;
+  std::int8_t *arg2 = 0 ;
+  int arg3 ;
+  
+  (void)jenv;
+  (void)jcls;
+  (void)jarg1_;
+  arg1 = *(std::vector< std::int8_t > **)&jarg1; 
+  {
+    arg3 = jarg2 ? static_cast<int>(jenv->GetArrayLength(jarg2)) : 0;
+    arg2 = jarg2 ? reinterpret_cast<std::int8_t *>(jenv->GetByteArrayElements(jarg2, nullptr)) : nullptr;
+  }
+  {
+    try {
+      std_vector_Sl_std_int8_t_Sg__copy_bytes(arg1,arg2,arg3);
+    } catch (std::exception& e) {
+      SWIG_JavaThrowException(jenv, SWIG_JavaRuntimeException, e.what());
+      return ;
+    } catch (...) {
+      SWIG_JavaThrowException(jenv, SWIG_JavaRuntimeException, "Unknown exception type");
+      return ;
+    }
+  }
+  {
+    if (arg2) jenv->ReleaseByteArrayElements(jarg2, reinterpret_cast<jbyte*>(arg2), 0);
   }
 }
 
