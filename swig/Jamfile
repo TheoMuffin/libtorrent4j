@@ -32,7 +32,7 @@ rule libtorrent_linking ( properties * )
     result += <logging>on ;
     result += <crypto>openssl ;
     result += <webtorrent>off ;
-    result += <optimization>speed ;
+    result += <optimization>space ;
     result += <cxxstd>17 ;
 
     result += <library>/torrent//torrent/<link>static ;
