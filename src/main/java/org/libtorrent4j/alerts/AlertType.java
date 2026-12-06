@@ -132,7 +132,10 @@ public enum AlertType {
      * @return the API enum alert type
      */
     public static AlertType fromSwig(int swigValue) {
-        return TABLE[swigValue];
+        // Voog: libtorrent 2.1 has alert types this table does not name (file_priorities,
+        // file_status, ip_ban); one of them used to come back null and crash the alert loop.
+        AlertType t = swigValue >= 0 && swigValue < TABLE.length ? TABLE[swigValue] : null;
+        return t != null ? t : UNKNOWN;
     }
 
     private static AlertType[] buildTable() {

@@ -26,7 +26,10 @@ public final class Alerts {
     }
 
     public static Alert cast(alert a) {
-        return TABLE[a.type()].cast(a);
+        // Voog: alert types without a Java class (see AlertType.fromSwig) are handled as unknown.
+        int type = a.type();
+        CastLambda c = type >= 0 && type < TABLE.length ? TABLE[type] : null;
+        return c != null ? c.cast(a) : handleUnknownAlert(a);
     }
 
     private static CastLambda[] buildTable() {

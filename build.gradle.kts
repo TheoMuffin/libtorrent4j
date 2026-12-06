@@ -13,7 +13,7 @@ plugins {
 }
 
 group = "org.libtorrent4j"
-version = "2.1.3-voog3"
+version = "2.1.3-voog4"
 
 java {
     // using java 8 for android compatibility
