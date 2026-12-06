@@ -1,0 +1,172 @@
+name: Voog build
+
+# Builds every native library Voog needs (Android arm64, arm, x86_64; Linux and Windows x86_64 for
+# the engine tests) plus the Java jar, and attaches them to a GitHub release named after the version.
+on:
+  push:
+    branches: [master]
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  BOOST_DOT_VERSION: "1.90.0"
+  BOOST_VERSION: "1_90_0"
+  NDK_VERSION: "r29"
+  OPENSSL_VERSION: "3.5.5"
+  OPENSSL_NO_OPTS: "no-deprecated no-shared no-makedepend no-static-engine no-stdio no-posix-io no-threads no-ui-console no-zlib no-zlib-dynamic -fno-strict-aliasing -fvisibility=hidden -O3"
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - abi: arm64-v8a
+            clang: aarch64-linux-android28
+            ssl: linux-aarch64 -march=armv8-a+crypto
+            config: android-arm64-config.jam
+            toolset: clang-arm64
+            strip: "--strip-unneeded -x"
+          - abi: armeabi-v7a
+            clang: armv7a-linux-androideabi28
+            ssl: linux-armv4 -march=armv7-a -mfpu=neon
+            config: android-arm-config.jam
+            toolset: clang-linux-arm
+            strip: "--strip-unneeded -x -g"
+          - abi: x86_64
+            clang: x86_64-linux-android28
+            ssl: linux-x86_64
+            config: android-x86_64-config.jam
+            toolset: clang-x86_64
+            strip: "--strip-unneeded -x"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+      - name: setup boost
+        run: |
+          wget -nv -O boost.tar.gz https://archives.boost.io/release/${BOOST_DOT_VERSION}/source/boost_${BOOST_VERSION}.tar.gz
+          tar xzf boost.tar.gz && mv boost_${BOOST_VERSION} boost
+          cd boost && ./bootstrap.sh
+      - name: setup ndk
+        run: |
+          wget -nv -O android-ndk.zip https://dl.google.com/android/repository/android-ndk-${NDK_VERSION}-linux.zip
+          unzip -qq android-ndk.zip && mv android-ndk-${NDK_VERSION} android-ndk
+      - name: setup openssl
+        run: |
+          export TOOLCHAIN="${PWD}/android-ndk/toolchains/llvm/prebuilt/linux-x86_64"
+          export CC=${TOOLCHAIN}/bin/${{ matrix.clang }}-clang AR=${TOOLCHAIN}/bin/llvm-ar RANLIB=${TOOLCHAIN}/bin/llvm-ranlib
+          wget -nv -O openssl.tar.gz https://www.openssl.org/source/openssl-${OPENSSL_VERSION}.tar.gz
+          tar xzf openssl.tar.gz && cd openssl-${OPENSSL_VERSION}
+          ./Configure ${{ matrix.ssl }} ${OPENSSL_NO_OPTS} -fPIC --prefix=${PWD}/../openssl
+          make -j4 &> /dev/null && make install_sw &> /dev/null
+          cd .. && if [ -d openssl/lib64 ]; then mv openssl/lib64 openssl/lib; fi
+      - name: build
+        run: |
+          export ANDROID_TOOLCHAIN="${PWD}/android-ndk/toolchains/llvm/prebuilt/linux-x86_64"
+          export BOOST_ROOT=${PWD}/boost OPENSSL_ROOT=${PWD}/openssl LIBTORRENT_ROOT=${PWD}/swig/deps/libtorrent
+          export CXX=${ANDROID_TOOLCHAIN}/bin/${{ matrix.clang }}-clang++ CC=${ANDROID_TOOLCHAIN}/bin/${{ matrix.clang }}-clang
+          export AR=${ANDROID_TOOLCHAIN}/bin/llvm-ar RANLIB=${ANDROID_TOOLCHAIN}/bin/llvm-ranlib
+          cd swig
+          ${BOOST_ROOT}/b2 -j4 --user-config=config/${{ matrix.config }} variant=release toolset=${{ matrix.toolset }} target-os=android location=bin/release/android/${{ matrix.abi }}
+      - name: strip
+        run: |
+          T="${PWD}/android-ndk/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          SO=swig/bin/release/android/${{ matrix.abi }}/libtorrent4j.so
+          $T/llvm-strip ${{ matrix.strip }} $SO
+          $T/llvm-readelf -d $SO | grep NEEDED
+          ls -la $SO
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-${{ matrix.abi }}
+          path: swig/bin/release/android/${{ matrix.abi }}/libtorrent4j.so
+          retention-days: 7
+
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+      - name: install packages
+        run: sudo apt-get update && sudo apt-get install -y libboost-dev libboost-system-dev libssl-dev ninja-build
+      - name: build
+        run: |
+          cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_STANDARD=17 -B build -G Ninja swig
+          cmake --build build --parallel 4
+          strip --strip-unneeded -x build/libtorrent4j.so
+          readelf -d build/libtorrent4j.so | grep NEEDED
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-x86_64
+          path: build/libtorrent4j.so
+          retention-days: 7
+
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+      - name: install packages
+        shell: bash
+        run: |
+          choco install boost-msvc-14.3 -y --no-progress
+          vcpkg install openssl:x64-windows-static
+          ls C:/local
+      - name: build
+        shell: bash
+        run: |
+          BOOST=$(ls -d C:/local/boost_* | head -1)
+          cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_STANDARD=17 -DBOOST_ROOT=$BOOST \
+            -DOPENSSL_ROOT_DIR=C:/vcpkg/installed/x64-windows-static -DOPENSSL_USE_STATIC_LIBS=ON \
+            -B build -G "Visual Studio 17 2022" -A x64 swig
+          cmake --build build --config Release --parallel 4
+          cp build/Release/torrent4j.dll libtorrent4j.dll
+          objdump -p libtorrent4j.dll | grep "DLL Name" || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-x86_64
+          path: libtorrent4j.dll
+          retention-days: 7
+
+  release:
+    needs: [android, linux, windows]
+    if: always() && needs.android.result == 'success' && needs.linux.result == 'success'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: actions/download-artifact@v4
+        with:
+          path: native
+      - name: package
+        run: |
+          set -e
+          VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' build.gradle.kts)
+          echo "VERSION=$VERSION" >> $GITHUB_ENV
+          ./gradlew -q jar -x test
+          mkdir -p out && cp build/libs/libtorrent4j-$VERSION.jar out/
+          pack() { # name, lib folder, file
+            rm -rf pk && mkdir -p pk/lib/$2 && cp $3 pk/lib/$2/ && (cd pk && zip -q -9 -r ../out/libtorrent4j-$1-$VERSION.jar lib)
+          }
+          pack android-arm64 arm64-v8a native/android-arm64-v8a/libtorrent4j.so
+          pack android-arm armeabi-v7a native/android-armeabi-v7a/libtorrent4j.so
+          pack android-x86_64 x86_64 native/android-x86_64/libtorrent4j.so
+          pack linux x86_64 native/linux-x86_64/libtorrent4j.so
+          if [ -f native/windows-x86_64/libtorrent4j.dll ]; then pack windows x86_64 native/windows-x86_64/libtorrent4j.dll; fi
+          ls -la out
+      - name: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v$VERSION"
+          gh release delete "$TAG" -y --cleanup-tag 2>/dev/null || true
+          gh release create "$TAG" out/*.jar --title "$VERSION" --notes "Built from ${GITHUB_SHA}" --target "$GITHUB_SHA"

@@ -1,12 +1,7 @@
 name: Linux
 
 on:
-  push:
-    branches:
-      - master
-  pull_request:
-    branches:
-      - master
+  workflow_dispatch:
 
 env:
   BOOST_DOT_VERSION: "1.90.0"

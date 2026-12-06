@@ -19,6 +19,7 @@
 %ignore libtorrent::renamed_files::file_name;
 %ignore libtorrent::renamed_files::import_filenames;
 %ignore libtorrent::renamed_files::export_filenames;
+%ignore libtorrent::filenames::file_name;
 
 namespace libtorrent {
 
@@ -61,9 +62,9 @@ struct file_flags_tag;
         $self->import_filenames(fs, *reinterpret_cast<std::map<lt::file_index_t, std::string>*>(&renamed_files));
     }
 
-    std::map<int, std::string> export_filenames_ex()
+    std::map<int, std::string> export_filenames_ex(file_storage const& fs)
     {
-        auto v = $self->export_filenames();
+        auto v = $self->export_filenames(fs);
         return *reinterpret_cast<std::map<int, std::string>*>(&v);
     }
 }

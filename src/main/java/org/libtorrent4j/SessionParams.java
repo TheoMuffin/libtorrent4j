@@ -94,6 +94,22 @@ public final class SessionParams
     }
 
     /**
+     * Use libtorrent's pread/pwrite disk I/O: a pool of disk threads, files kept
+     * open, hashing on its own threads and a write cache. No memory mapping, so
+     * it is safe on FUSE file systems such as Android's shared storage.
+     */
+    public void setPreadDiskIO() {
+        h.set_pread_disk_io_constructor();
+    }
+
+    /**
+     * Use libtorrent's memory-mapped disk I/O.
+     */
+    public void setMmapDiskIO() {
+        h.set_mmap_disk_io_constructor();
+    }
+
+    /**
      * Internally set the session to use the more appropriate disk I/O back-end.
      *
      * On systems that support memory mapped files (and a 64-bit address space) the

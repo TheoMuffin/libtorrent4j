@@ -345,6 +345,14 @@ public class add_torrent_params {
     return libtorrent_jni.add_torrent_params_creation_date_get(swigCPtr, this);
   }
 
+  public void setRoot_certificate(String value) {
+    libtorrent_jni.add_torrent_params_root_certificate_set(swigCPtr, this, value);
+  }
+
+  public String getRoot_certificate() {
+    return libtorrent_jni.add_torrent_params_root_certificate_get(swigCPtr, this);
+  }
+
   public torrent_info ti_ptr() {
     long cPtr = libtorrent_jni.add_torrent_params_ti_ptr(swigCPtr, this);
     return (cPtr == 0) ? null : new torrent_info(cPtr, false);

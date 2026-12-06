@@ -41,6 +41,16 @@ namespace libtorrent
         $self->disk_io_constructor = lt::posix_disk_io_constructor;
     }
 
+    void set_pread_disk_io_constructor()
+    {
+        $self->disk_io_constructor = lt::pread_disk_io_constructor;
+    }
+
+    void set_mmap_disk_io_constructor()
+    {
+        $self->disk_io_constructor = lt::mmap_disk_io_constructor;
+    }
+
     void set_default_disk_io_constructor()
     {
         $self->disk_io_constructor = lt::default_disk_io_constructor;

@@ -21,3 +21,4 @@ libtorrent4j.iws
 
 dht_shell.dat
 demo/build/
+org.gradle.api.internal.file.DefaultProjectLayout*
